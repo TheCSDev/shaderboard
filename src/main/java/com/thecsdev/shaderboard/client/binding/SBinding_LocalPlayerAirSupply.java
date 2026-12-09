@@ -9,7 +9,6 @@ import com.thecsdev.shaderboard.client.registry.ShaderboardBindingTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -58,7 +57,7 @@ public final class SBinding_LocalPlayerAirSupply extends ShaderboardBinding<SBin
 		//update and return the value
 		if(player != null) {
 			this.value.maxAirSupply = player.getMaxAirSupply();
-			this.value.airSupply    = Mth.clamp(player.getAirSupply(), 0, this.value.maxAirSupply);
+			this.value.airSupply    = Math.clamp(player.getAirSupply(), 0, this.value.maxAirSupply);
 		} else {
 			this.value.resetTo0();
 		}

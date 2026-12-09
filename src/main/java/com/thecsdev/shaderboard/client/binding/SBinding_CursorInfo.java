@@ -60,10 +60,8 @@ public class SBinding_CursorInfo extends ShaderboardBinding<SBinding_CursorInfo.
 		final var window    = minecraft.getWindow();
 		final var mouse     = minecraft.mouseHandler;
 
-		final int    width   = window.getScreenWidth();
-		final int    height  = window.getScreenHeight();
-		final double normalX = mouse.xpos() / width;
-		final double normalY = mouse.ypos() / height;
+		final int width     = window.getScreenWidth();
+		final int height    = window.getScreenHeight();
 
 		this.value.resetTo0();
 
@@ -72,13 +70,19 @@ public class SBinding_CursorInfo extends ShaderboardBinding<SBinding_CursorInfo.
 		this.value.isGrabbed = mouse.isMouseGrabbed() ? 1 : 0;
 		if(width <= 0 || height <= 0) return this.value;
 
+		//obtain the cursor's scaled and normalized positions
+		final double scaledX = mouse.getScaledXPos(window);
+		final double scaledY = mouse.getScaledYPos(window);
+		final double normalX = scaledX / Math.max(window.getGuiScaledWidth(), 1);
+		final double normalY = scaledY / Math.max(window.getGuiScaledHeight(), 1);
+
 		//set positions
 		this.value.normalPosition.set(
 				(float)normalX,
 				(float)normalY);
 		this.value.scaledPosition.set(
-				(float)mouse.getScaledXPos(window),
-				(float)mouse.getScaledYPos(window));
+				(float)scaledX,
+				(float)scaledY);
 		this.value.unscaledPosition.set(
 				(float)(normalX * window.getWidth()),
 				(float)(normalY * window.getHeight()));
