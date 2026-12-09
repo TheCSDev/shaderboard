@@ -1,7 +1,6 @@
 package com.thecsdev.shaderboard.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.thecsdev.shaderboard.resource.SLanguage;
@@ -9,9 +8,10 @@ import com.thecsdev.shaderboard.world.level.saveddata.ScoreboardSyncData;
 import com.thecsdev.shaderboard.world.scores.ScoreboardSyncManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ObjectiveArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.ScoreboardCommand;
 import net.minecraft.world.scores.Objective;
@@ -20,7 +20,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS;
 import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.hasPermission;
 import static net.minecraft.commands.Commands.literal;
 
 /**
@@ -28,6 +30,13 @@ import static net.minecraft.commands.Commands.literal;
  */
 public final @ApiStatus.Internal class ScoreboardSyncCommand
 {
+	// ==================================================
+	/**
+	 * {@link ServerOnlyCustomSuggestion} that suggests the names of the objectives
+	 * that are currently manually synced.
+	 */
+	private static final ServerOnlyCustomSuggestion SUGGEST_SYNCED_OBJECTIVES = (server, _, builder) ->
+			SuggestionContext.suggest(ScoreboardSyncData.of(server).getObjectives(), builder);
 	// ==================================================
 	private ScoreboardSyncCommand() {}
 	// ==================================================
@@ -49,15 +58,14 @@ public final @ApiStatus.Internal class ScoreboardSyncCommand
 
 		//add this mod's branch
 		objectives.addChild(literal("shaderboard:sync")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(hasPermission(LEVEL_GAMEMASTERS))
 				.then(literal("list").executes(ScoreboardSyncCommand::execute_list))
 				.then(literal("add")
 						.then(argument("objective", ObjectiveArgument.objective())
 								.executes(ScoreboardSyncCommand::execute_add)))
 				.then(literal("remove")
-						.then(argument("objective", StringArgumentType.word())
-								.suggests((context, builder) -> SharedSuggestionProvider.suggest(
-										ScoreboardSyncData.of(context.getSource().getServer()).getObjectives(), builder))
+						.then(argument("objective", StringArgument.word())
+								.suggests(SUGGEST_SYNCED_OBJECTIVES.toBrigadier())
 								.executes(ScoreboardSyncCommand::execute_remove)))
 				.build());
 	}
@@ -132,7 +140,7 @@ public final @ApiStatus.Internal class ScoreboardSyncCommand
 	{
 		//obtain arguments
 		final var source = context.getSource();
-		final var name   = StringArgumentType.getString(context, "objective");
+		final var name   = StringArgument.getString(context, "objective");
 
 		//stop manually synchronizing the objective if selected
 		if(!ScoreboardSyncManager.removeObjective(source.getServer(), name)) {
