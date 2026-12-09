@@ -1,9 +1,12 @@
 {
-	"targets": {},
+	"targets":
+	{
+		"swap": {}
+	},
 	"passes":
 	[
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "shaderboard:post/example_1",
 			"inputs":
 			[
@@ -13,8 +16,31 @@
 					"bilinear": true
 				}
 			],
-			"output": "minecraft:main",
+			"output": "swap",
 			"uniforms": {}
+		},
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "minecraft:post/blit",
+			"inputs":
+			[
+				{
+					"sampler_name": "In",
+					"target": "swap"
+				}
+			],
+			"output": "minecraft:main",
+			"uniforms":
+			{
+				"BlitConfig":
+				[
+					{
+						"name": "ColorModulate",
+						"type": "vec4",
+						"value": [ 1.0, 1.0, 1.0, 1.0 ]
+					}
+				]
+			}
 		}
 	],
 	"shaderboard:bindings":
