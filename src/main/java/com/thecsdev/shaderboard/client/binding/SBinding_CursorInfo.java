@@ -60,10 +60,8 @@ public class SBinding_CursorInfo extends ShaderboardBinding<SBinding_CursorInfo.
 		final var window    = minecraft.getWindow();
 		final var mouse     = minecraft.mouseHandler;
 
-		final int    width   = window.getScreenWidth();
-		final int    height  = window.getScreenHeight();
-		final double normalX = mouse.xpos() / width;
-		final double normalY = mouse.ypos() / height;
+		final int width     = window.getScreenWidth();
+		final int height    = window.getScreenHeight();
 
 		this.value.resetTo0();
 
@@ -73,6 +71,8 @@ public class SBinding_CursorInfo extends ShaderboardBinding<SBinding_CursorInfo.
 		if(width <= 0 || height <= 0) return this.value;
 
 		//set positions
+		final double normalX = mouse.xpos() / width;
+		final double normalY = mouse.ypos() / height;
 		this.value.normalPosition.set(
 				(float)normalX,
 				(float)normalY);

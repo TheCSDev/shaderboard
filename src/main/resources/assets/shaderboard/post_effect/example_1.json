@@ -1,5 +1,8 @@
 {
-	"targets": {},
+	"targets":
+	{
+		"swap": {}
+	},
 	"passes":
 	[
 		{
@@ -13,29 +16,52 @@
 					"bilinear": true
 				}
 			],
+			"output": "swap",
+			"uniforms": {},
+			"shaderboard:bindings":
+			[
+				{
+					"uniform_name": "u_TopScore",
+					"type": "shaderboard:scoreboard_objective",
+					"objective": "example_1",
+					"target": { "type": "top_player" }
+				},
+				{
+					"uniform_name": "u_MyScore",
+					"type": "shaderboard:scoreboard_objective",
+					"objective": "example_1",
+					"target": { "type": "local_player" }
+				},
+				{
+					"uniform_name": "u_SteveScore",
+					"type": "shaderboard:scoreboard_objective",
+					"objective": "example_1",
+					"target": { "type": "player", "name": "Steve" }
+				}
+			]
+		},
+		{
+			"vertex_shader": "minecraft:core/screenquad",
+			"fragment_shader": "minecraft:post/blit",
+			"inputs":
+			[
+				{
+					"sampler_name": "In",
+					"target": "swap"
+				}
+			],
 			"output": "minecraft:main",
-			"uniforms": {}
-		}
-	],
-	"shaderboard:bindings":
-	[
-		{
-			"uniform_name": "u_TopScore",
-			"type": "shaderboard:scoreboard_objective",
-			"objective": "example_1",
-			"target": { "type": "top_player" }
-		},
-		{
-			"uniform_name": "u_MyScore",
-			"type": "shaderboard:scoreboard_objective",
-			"objective": "example_1",
-			"target": { "type": "local_player" }
-		},
-		{
-			"uniform_name": "u_SteveScore",
-			"type": "shaderboard:scoreboard_objective",
-			"objective": "example_1",
-			"target": { "type": "player", "name": "Steve" }
+			"uniforms":
+			{
+				"BlitConfig":
+				[
+					{
+						"name": "ColorModulate",
+						"type": "vec4",
+						"value": [ 1.0, 1.0, 1.0, 1.0 ]
+					}
+				]
+			}
 		}
 	]
 }
